@@ -1,4 +1,11 @@
-_: {
+{ pkgs, ... }:
+let
+  hyprlandLuaStubs = pkgs.runCommand "hyprland-lua-stubs" { } ''
+    mkdir -p "$out"
+    cp -rL ${pkgs.hyprland}/share/hypr/stubs "$out/stubs"
+  '';
+in
+{
   plugins = {
     schemastore = {
       enable = true;
@@ -84,7 +91,20 @@ _: {
         };
         neocmake.enable = true;
         # Editor tooling
-        lua_ls.enable = true;
+        lua_ls = {
+          enable = true;
+          settings = {
+            runtime.version = "LuaJIT";
+            diagnostics.globals = [ "hl" ];
+
+            workspace = {
+              checkThirdParty = false;
+              library = [
+                "${hyprlandLuaStubs}/stubs"
+              ];
+            };
+          };
+        };
         marksman.enable = true;
         # Python
         pyright.enable = true;
